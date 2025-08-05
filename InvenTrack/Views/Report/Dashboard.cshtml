@@ -1,0 +1,145 @@
+﻿
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "_Layout"; // Or your layout file
+}
+
+<h2 class="mb-4">Dashboard</h2>
+
+<div class="row">
+    <!-- Summary Cards -->
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm text-white bg-primary">
+            <div class="card-body">
+                <h5>Total Products</h5>
+                <h3>@Model.TotalProducts</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm text-white bg-success">
+            <div class="card-body">
+                <h5>Total Vendors</h5>
+                <h3>@Model.TotalVendors</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm text-white bg-info">
+            <div class="card-body">
+                <h5>Total Units</h5>
+                <h3>@Model.TotalUnits</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card shadow-sm text-white bg-dark">
+            <div class="card-body">
+                <h5>Stock Value</h5>
+                <h3>₹@Model.TotalStockValue.ToString("N2")</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Today’s Sales and Purchases -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Today's Sales</h5>
+                <h3 class="text-success">₹@Model.TotalSalesToday.ToString("N2")</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Today's Purchases</h5>
+                <h3 class="text-danger">₹@Model.TotalPurchasesToday.ToString("N2")</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Monthly Sales</h5>
+                <canvas id="salesChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Monthly Purchases</h5>
+                <canvas id="purchaseChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title">Top 10 Product Stock Levels</h5>
+                <canvas class="h-25" id="stockChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Sales Chart
+        const salesCtx = document.getElementById('salesChart').getContext('2d');
+        new Chart(salesCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.MonthlySalesData.Select(d => d.Label))),
+                datasets: [{
+                    label: 'Sales',
+                    data: @Html.Raw(Json.Serialize(Model.MonthlySalesData.Select(d => d.Value))),
+                    backgroundColor: @Html.Raw(Json.Serialize(Model.MonthlySalesData.Select(d => d.Color)))
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // Purchases Chart
+        const purchaseCtx = document.getElementById('purchaseChart').getContext('2d');
+        new Chart(purchaseCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.MonthlyPurchaseData.Select(d => d.Label))),
+                datasets: [{
+                    label: 'Purchases',
+                    data: @Html.Raw(Json.Serialize(Model.MonthlyPurchaseData.Select(d => d.Value))),
+                    backgroundColor: @Html.Raw(Json.Serialize(Model.MonthlyPurchaseData.Select(d => d.Color)))
+                }]
+            },
+            options: { responsive: true }
+        });
+
+        // Stock Chart
+        const stockCtx = document.getElementById('stockChart').getContext('2d');
+        new Chart(stockCtx, {
+            type: 'bar',
+            data: {
+                labels: @Html.Raw(Json.Serialize(Model.StockLevelsData.Select(d => d.Label))),
+                datasets: [{
+                    label: 'Stock Qty',
+                    data: @Html.Raw(Json.Serialize(Model.StockLevelsData.Select(d => d.Value))),
+                    backgroundColor: @Html.Raw(Json.Serialize(Model.StockLevelsData.Select(d => d.Color)))
+                }]
+            },
+            options: { responsive: true }
+        });
+    </script>
+}

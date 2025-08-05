@@ -1,0 +1,106 @@
+﻿@model StockReportFilterVm
+
+@{
+    ViewData["Title"] = "Stock Report";
+}
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-boxes me-2"></i>Stock Report
+                    </h3>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Reports
+                    </a>
+                </div>
+
+                <!-- Filter Form -->
+                <form class="p-3 border-bottom bg-light d-flex align-items-end gap-3" method="get">
+                    <div>
+                        <label class="form-label">Product</label>
+                        <select class="form-select" asp-for="SelectedProductId" name="productId" asp-items="Model.ProductList">
+                            <option value="">All Products</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Category</label>
+                        <select class="form-select" asp-for="SelectedCategoryId" name="categoryId" asp-items="Model.CategoryList">
+                            <option value="">All Categories</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Filter</button>
+                    <a asp-action="StockReport" class="btn btn-warning">Reset </a>
+                </form>
+
+                <!-- Report Table -->
+                <div class="card-body">
+                    @if (Model.ReportItems == null || !Model.ReportItems.Any())
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-boxes fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No Products Found</h5>
+                            <p class="text-muted">No products are available for stock reporting.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Product</th>
+                                    <th>Category</th>
+                                    <th>Unit</th>
+                                    <th>Total In</th>
+                                    <th>Total Out</th>
+                                    <th>Balance</th>
+                                    <th>Cost Price</th>
+                                    <th>Stock Value</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var item in Model.ReportItems)
+                                {
+                                    <tr>
+                                        <td><strong>@item.ProductName</strong></td>
+                                        <td>@item.CategoryName</td>
+                                        <td>@item.UnitName</td>
+                                        <td><span class="badge bg-success">@item.TotalIn</span></td>
+                                        <td><span class="badge bg-danger">@item.TotalOut</span></td>
+                                        <td><span class="badge bg-info">@item.Balance</span></td>
+                                        <td>@item.CostPrice.ToString("N2")</td>
+                                        <td><span class="badge bg-secondary">@(@item.Balance * item.CostPrice)</span></td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Summary Cards -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card bg-info text-white">
+                                    <div class="card-body text-center">
+                                        <h5>@Model.ReportItems.Sum(x => x.Balance)</h5>
+                                        <small>Total Stock</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <h5>@Model.ReportItems.Sum(x => x.Balance * x.CostPrice).ToString("N2")</h5>
+                                        <small>Total Value</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div> <!-- card-body -->
+            </div> <!-- card -->
+        </div>
+    </div>
+</div>

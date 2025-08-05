@@ -1,0 +1,182 @@
+﻿@model SalesWithItemViewVm
+
+
+<style>
+    .popup-container {
+        background: #fff;
+        max-width: 800px;
+        margin: auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .invoice-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .invoice-header h4 {
+        margin: 0;
+        color: #007bff;
+    }
+
+    .info-grid {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-bottom: 20px;
+    }
+
+    .info-item {
+        margin-bottom: 10px;
+        flex: 1 1 45%;
+    }
+
+    .table-scroll-container {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 700px;
+    }
+
+    thead th {
+        background-color: #f8f9fa;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    tbody td {
+        padding: 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .totals-section {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        font-weight: bold;
+        font-size: 16px;
+        margin-top: 15px;
+        gap: 15px;
+    }
+
+    .button-group {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .save-btn {
+        background-color: #dc3545;
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .cancel-btn {
+        background-color: #6c757d;
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .save-btn:hover {
+        background-color: #c82333;
+    }
+
+    .cancel-btn:hover {
+        background-color: #5a6268;
+    }
+</style>
+
+<form method="post" asp-action="Delete">
+    <div class="popup-container">
+        <!-- Header -->
+        <div class="invoice-header">
+            <h4>Sales Details</h4>
+        </div>
+
+        <!-- Info Section -->
+        <div class="info-grid">
+            <div class="info-item"><strong>Invoice Number:</strong> @Model.Sale.InvoiceNumber</div>
+            <div class="info-item"><strong>Invoice Date:</strong> @Model.Sale.TransactionDate.ToShortDateString()</div>
+            <div class="info-item"><strong>Vendor Name:</strong> @Model.Sale.Stakeholder.Name</div>
+        </div>
+
+        <!-- Item Table -->
+        <div class="table-scroll-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Unit</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Amount</th>
+                    <th>VAT %</th>
+                    <th>VAT Amount</th>
+                    <th>Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                @if (Model.StockMovements != null && Model.StockMovements.Any())
+                {
+                    foreach (var item in Model.StockMovements)
+                    {
+                        var amount = item.Quantity * item.Rate;
+                        var vatAmount = amount * item.VatPercentage / 100;
+                        var totalAmount = amount + vatAmount;
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@item.UnitName</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.Rate</td>
+                            <td>@amount</td>
+                            <td>@item.VatPercentage%</td>
+                            <td>@vatAmount</td>
+                            <td>@totalAmount</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="8" class="text-center text-muted">No items found.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals Section -->
+        <div class="totals-section">
+            <div>Amount: @Model.Sale.TotalAmount</div>
+            <div>Taxable Amount: @Model.Sale.TaxableAmount</div>
+            <div>Tax Amount: @Model.Sale.TaxAmount</div>
+            <div>Discount: @Model.Sale.DiscountAmount</div>
+            <div>Total: @Model.Sale.GrandTotal</div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="button-group">
+            <button type="button" class="cancel-btn" onclick="closePopup()">Back</button>
+        </div>
+    </div>
+</form>

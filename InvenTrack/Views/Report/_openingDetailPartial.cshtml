@@ -1,0 +1,146 @@
+﻿@model OpeningViewVm
+
+<style>
+    .popup-container {
+        background:#fff;
+        max-width: 800px;
+        margin: auto;
+        padding: 30px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        font-family: 'Segoe UI', sans-serif;
+    }
+
+    .invoice-header {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .invoice-header h4 {
+        margin: 0;
+        color: #007bff;
+    }
+
+    .table-scroll-container {
+        max-height: 300px;
+        overflow-y: auto;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 600px;
+    }
+
+    thead th {
+        background-color: #f8f9fa;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    tbody td {
+        padding: 10px;
+        border-bottom: 1px solid #dee2e6;
+    }
+
+    .total {
+        font-weight: bold;
+        font-size: 18px;
+        text-align: right;
+        margin-top: 15px;
+        color: #333;
+    }
+
+    .button-group {
+        display: flex;
+        justify-content: center;
+        gap: 15px;
+        margin-top: 30px;
+    }
+
+    .save-btn {
+        background-color: #dc3545;
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .cancel-btn {
+        background-color: #6c757d;
+        border: none;
+        color: white;
+        padding: 10px 20px;
+        border-radius: 5px;
+        font-size: 16px;
+        cursor: pointer;
+    }
+
+    .save-btn:hover {
+        background-color: #c82333;
+    }
+
+    .cancel-btn:hover {
+        background-color: #5a6268;
+    }
+</style>
+
+    <div class="popup-container">
+        <div class="invoice-header">
+            <h4>Opening Stock</h4>
+            <div class="d-flex" style="justify-content: space-between">
+                <input type="hidden" asp-for="Id"/>
+                <div><strong>Invoice Number:</strong> @Model.InvoiceNumber</div>
+                <div><strong>Invoice Date:</strong> @Model.Date.ToShortDateString()</div>
+            </div>
+        </div>
+
+        <div class="table-scroll-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Unit</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+                </thead>
+                <tbody>
+                @if (Model.StockMovements != null && Model.StockMovements.Any())
+                {
+                    foreach (var item in Model.StockMovements)
+                    {
+                        var total = item.Quantity * item.Rate;
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td>@item.Quantity</td>
+                            <td>@item.UnitName</td>
+                            <td>@item.Rate</td>
+                            <td>@total</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr><td colspan="5">No items found.</td></tr>
+                }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="total">
+            Total Amount: @Model.Amount
+        </div>
+
+        <div class="button-group">
+            <button type="button" class="cancel-btn" onclick="closePopup()">Cancel</button>
+        </div>
+    </div>

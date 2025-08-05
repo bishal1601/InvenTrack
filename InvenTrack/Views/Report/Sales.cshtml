@@ -1,0 +1,218 @@
+﻿@model SalesFilterView
+@using InvenTrack.Entity
+
+@{
+    ViewData["Title"] = "Sales Report";
+}
+<style>
+    .popup-background {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .popup-content {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        min-width: 400px;
+        max-height: 90vh;
+        overflow-y: auto;
+        position: relative;
+    }
+
+    .popup-content .close-btn {
+        position: absolute;
+        top: 8px;
+        right: 12px;
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: #888;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title mb-0">
+                        <i class="fas fa-shopping-cart me-2"></i>Sales Report
+                    </h3>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-1"></i>Back to Reports
+                    </a>
+                </div>
+                <div class="card-body">
+                    <!-- Filter Form -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h6 class="mb-0"><i class="fas fa-filter me-2"></i>Filters</h6>
+                        </div>
+                        <div class="card-body">
+                            <form method="get" class="row g-3">
+                                <div class="col-md-2">
+                                    <label class="form-label">From Date</label>
+                                    <input type="date" name="fromDate" class="form-control" value="@Context.Request.Query["fromDate"]" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">To Date</label>
+                                    <input type="date" name="toDate" class="form-control" value="@Context.Request.Query["toDate"]" />
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Vendor</label>
+                                    <select name="vendorId" class="form-control" asp-for="StakeholderId" asp-items="Model.StakeHolder">
+                                        <option value="">All Vendors</option>
+
+                                    </select>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Status</label>
+                                    <select name="Status" class="form-control" asp-for="Status">
+                                        <option value="">All Status</option>
+                                        <option value="Completed">Completed</option>
+                                        <option value="Returned">Returned</option>
+
+                                    </select>
+                                </div>
+                                <div class="col-md-3 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary me-2">
+                                        <i class="fas fa-search me-1"></i>Filter
+                                    </button>
+                                    <a asp-action="Sales" class="btn btn-outline-secondary">
+                                        <i class="fas fa-times me-1"></i>Clear
+                                    </a>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    @if (!Model.Sales.Any())
+                    {
+                        <div class="text-center py-4">
+                            <i class="fas fa-shopping-cart fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No Sales Found</h5>
+                            <p class="text-muted">No Sales transactions match the current filters.</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Invoice No.</th>
+                                    <th>Vendor</th>
+                                    <th>Total Amount</th>
+                                    <th>Taxable Amount</th>
+                                    <th>Tax Amount</th>
+                                    <th>Discount</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @foreach (var item in Model.Sales)
+                                {
+                                    <tr>
+                                        <td>
+
+                                            <strong>@item.TransactionDate</strong>
+
+                                        </td>
+                                        <td>@item.InvoiceNumber</td>
+
+                                        <td>
+                                            <strong>@item.Stakeholder?.Name</strong>
+                                        </td>
+                                        <td>@item.TotalAmount</td>
+                                        <td>
+                                            @item.TaxableAmount
+                                        </td>
+                                        <td>
+                                            @item.TaxAmount
+                                        </td>
+                                        <td>
+                                            @item.DiscountAmount
+                                        </td>
+                                        <td>@item.GrandTotal</td>
+                                        @if (item.Status == Status.Completed)
+                                        {
+                                            <td class="text-success fst-italic"> Complete</td>
+                                        }
+                                        else
+                                        {
+                                            <td class="text-danger fst-italic">Returned</td>
+                                        }
+                                        <td>
+                                            <a href="javascript:void(0);" onclick="openPopup('@item.Id')">
+
+                                                <i class="fas fa-eye text-primary" style="cursor: pointer;"></i>
+
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-md-3">
+                                <div class="card bg-primary text-white">
+                                    <div class="card-body text-center">
+                                        <h5>@Model.Sales.Count()</h5>
+                                        <small>Total Sales</small>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div id="popup" class="popup-background">
+    <div class="popup-content" id="popupContent">
+        <button class="close-btn" onclick="closePopup()">×</button>
+        <!-- Content will be loaded here -->
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function openPopup(id) {
+            fetch(`/Report/SalesWithItemView/?id=${id}`)
+                .then(response => {
+                    if (!response.ok) throw new Error('Failed to load Delete popup');
+                    return response.text();
+                })
+                .then(html => {
+                    document.getElementById('popupContent').innerHTML = '' + html;
+                    document.getElementById('popup').style.display = 'flex';
+                })
+                .catch(err => console.error(err));
+        }
+
+        function closePopup() {
+            document.getElementById('popup').style.display = 'none';
+            document.getElementById('popupContent').innerHTML = '';
+        }
+    </script>
+}
+

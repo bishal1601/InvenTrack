@@ -1,0 +1,20 @@
+﻿@model UserVm
+
+@{
+    ViewBag.Title = "title";
+    Layout = "_Layout";
+}
+
+<h2>title</h2>
+<form method="post" >
+    Username: <input type="text" asp-for="Username" /><br/>
+    
+    Full Name : <input type="text" asp-for="FullName"/><br/>
+    Email : <input type="email" asp-for="Email"/><br/>
+    Password : <input type="text" asp-for="Password"/><br/>
+    Role : <select asp-for="RoleId" asp-items="Model.Roles">
+        <option value="">Select</option>
+
+    </select>
+    <button type="submit">Submit</button>
+</form>
