@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="DataSourceManagerImpl" format="xml" multifile-model="true">
+    <data-source source="LOCAL" name="inventrackdb_7lkg@dpg-d85i45ugvqtc73bspa5g-a.ohio-postgres.render.com" uuid="dce15158-d031-470b-bd09-f23b5836a806">
+      <driver-ref>postgresql</driver-ref>
+      <synchronize>true</synchronize>
+      <jdbc-driver>org.postgresql.Driver</jdbc-driver>
+      <jdbc-url>jdbc:postgresql://dpg-d85i45ugvqtc73bspa5g-a.ohio-postgres.render.com:5432/inventrackdb_7lkg</jdbc-url>
+      <working-dir>$ProjectFileDir$</working-dir>
+    </data-source>
+  </component>
+</project>

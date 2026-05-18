@@ -74,4 +74,4 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 
-app.Run("Http://192.168.1.69:5009");
+app.Run();
